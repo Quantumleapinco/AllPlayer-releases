@@ -10,7 +10,7 @@
     $file = Join-Path ([IO.Path]::GetTempPath()) "AllPlayer-Setup-$($release.tag_name).exe"
     Write-Host "Downloading AllPlayer $($release.tag_name)..."
     Invoke-WebRequest $asset.browser_download_url -OutFile $file -UseBasicParsing
-    if ($asset.digest -and "sha256:$((Get-FileHash $file -Algorithm SHA256).Hash)" -ne $asset.digest) {
+    if (-not $asset.digest -or "sha256:$((Get-FileHash $file -Algorithm SHA256).Hash)" -ne $asset.digest) {
         Remove-Item $file
         throw 'The download is damaged (checksum mismatch). Nothing was installed.'
     }
